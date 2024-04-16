@@ -37,7 +37,10 @@ function TopNavBar () {
       create_at: Date.now(),
       last_modify: Date.now(),
       description: '',
-      content: [],
+      content: [{
+        id: 0,
+        content: [],
+      }],
     }
     const result = await putStore(data);
     if (result) {

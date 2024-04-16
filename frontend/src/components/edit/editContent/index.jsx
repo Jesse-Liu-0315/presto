@@ -35,6 +35,7 @@ const ScreenRight = styled.div`
 const StyledCardList = styled(Card)`
   margin-bottom: 10px;
   cursor: pointer;
+  border: ${({ active }) => active === 'true' ? '2px solid #1677FF' : '1px solid #f0f0f0'};
 `;
 
 const LeftRightButton = styled.div`
@@ -95,7 +96,7 @@ function EditContent ({ id }) {
   const addNewSlidePage = () => {
     const newSlide = {
       id: slides.length,
-      content: 'New Slide Content',
+      content: [],
     };
     const updatedSlides = [...slides, newSlide];
     setSlides(updatedSlides);
@@ -107,7 +108,8 @@ function EditContent ({ id }) {
     }
   }
 
-  const deleteSlidePage = async (slideId) => {
+  const deleteSlidePage = async (slideId, event) => {
+    event.stopPropagation();
     if (slides.length > 1) {
       setCurrentSlide(0);
       const result = await deletePage(id, slideId);
@@ -136,7 +138,8 @@ function EditContent ({ id }) {
             bordered={true}
             onClick={() => setCurrentSlide(index)}
             title={`${slide.id + 1}`}
-            extra={<DeleteOutlined onClick={() => deleteSlidePage(index)} />}
+            extra={<DeleteOutlined onClick={(e) => deleteSlidePage(index, e)} />}
+            active={(currentSlide === index).toString()}
             ></StyledCardList>
         ))}
         <Button type="primary" icon={<PlusOutlined />} onClick={addNewSlidePage}>
