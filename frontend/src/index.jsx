@@ -9,6 +9,7 @@ import Login from './page/login';
 import Register from './page/register';
 import './index.css';
 import Dashboard from './page/dashboard';
+import Edit from './page/edit';
 
 const router = createBrowserRouter([
   {
@@ -30,6 +31,10 @@ const router = createBrowserRouter([
   {
     path: '/app',
     element: <App />
+  },
+  {
+    path: '/presentation/:id',
+    element: <Edit />
   }
 ]);
 
