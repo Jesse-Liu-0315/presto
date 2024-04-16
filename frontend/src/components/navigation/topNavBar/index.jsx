@@ -39,9 +39,12 @@ function TopNavBar () {
       description: '',
       content: [],
     }
-    if (await putStore(data)) {
+    const result = await putStore(data);
+    if (result) {
       // end
-      setIsModalVisible(false);
+      setTimeout(() => {
+        setIsModalVisible(false);
+      }, 10);
       message.success('Slide created successfully!');
       setSlideTitle(''); // Clear the title input box
       navigate(`/presentation/${id}`);
@@ -51,7 +54,9 @@ function TopNavBar () {
   };
 
   const handleCancel = () => {
-    setIsModalVisible(false);
+    setTimeout(() => {
+      setIsModalVisible(false);
+    }, 10);
   };
 
   const handleTitleChange = (e) => {
@@ -62,7 +67,11 @@ function TopNavBar () {
     <Layout className="layout">
       <Header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 20px' }}>
         <div style={{ color: 'white', fontSize: '20px', fontWeight: 'bold' }}>Presto</div>
-        <Button type="link" icon={<PlusOutlined />} onClick={() => setIsModalVisible(true)}>
+        <Button type="link" icon={<PlusOutlined />} onClick={() => {
+          setTimeout(() => {
+            setIsModalVisible(true);
+          }, 10);
+        }}>
           New Slide
         </Button>
         <Button type="primary" icon={<LogoutOutlined />} onClick={handleLogout}>

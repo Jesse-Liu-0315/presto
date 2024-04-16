@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Layout, Button, Modal, message } from 'antd';
 import { ArrowLeftOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -9,31 +9,38 @@ const { Header } = Layout;
 
 function EditNavBar ({ id }) {
   const navigate = useNavigate();
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   // 处理返回操作
   const handleBack = () => {
-    navigate('/dashboard'); // 使用 navigate(-1) 返回上一页
+    navigate('/dashboard');
   };
 
-  // 处理删除操作
+  const showDeleteConfirm = () => {
+    setTimeout(() => {
+      setIsModalVisible(true);
+    }, 100);
+  };
+
+  // 处理删除确认 Modal 的确认操作
   const handleDelete = async () => {
-    Modal.confirm({
-      title: 'Are you sure delete this presentation?',
-      content: 'Once deleted, the presentation cannot be recovered.',
-      okText: 'Yes',
-      okType: 'danger',
-      cancelText: 'No',
-      onOk: async () => {
-        if (await deleteSlide(id)) {
-          message.success('Presentation deleted successfully.');
-          navigate('/dashboard'); // After deletion, navigate back to the dashboard
-        } else {
-          message.error('Presentation deletion failed.');
-        }
-      },
-      onCancel () {
-      },
-    });
+    const result = await deleteSlide(id);
+    if (result) {
+      message.success('Presentation deleted successfully.');
+      navigate('/dashboard'); // After deletion, navigate back to the dashboard
+    } else {
+      message.error('Presentation deletion failed.');
+    }
+    setTimeout(() => {
+      setIsModalVisible(false);
+    }, 100); // 关闭 Modal
+  };
+
+  // 处理删除确认 Modal 的取消操作
+  const handleCancel = () => {
+    setTimeout(() => {
+      setIsModalVisible(false);
+    }, 100);
   };
 
   return (
@@ -43,10 +50,19 @@ function EditNavBar ({ id }) {
           Back
         </Button>
         <div style={{ color: 'white', fontSize: '20px', fontWeight: 'bold' }}>Edit Presentation</div>
-        <Button type="primary" danger icon={<DeleteOutlined />} onClick={handleDelete}>
+        <Button type="primary" danger icon={<DeleteOutlined />} onClick={showDeleteConfirm}>
           Delete
         </Button>
       </Header>
+      <Modal
+        title="Are you sure you want to delete this presentation?"
+        open={isModalVisible}
+        onOk={handleDelete}
+        onCancel={handleCancel}
+        okType="danger"
+      >
+        <p>Once deleted, the presentation cannot be recovered.</p>
+      </Modal>
     </Layout>
   );
 }

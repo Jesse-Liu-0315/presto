@@ -31,7 +31,9 @@ function EditTitle ({ id }) {
 
   const showModal = () => {
     setNewTitle(title); // 重置输入字段为当前标题
-    setIsModalVisible(true);
+    setTimeout(() => {
+      setIsModalVisible(true);
+    }, 100);
   };
 
   const handleOk = async () => {
@@ -41,7 +43,9 @@ function EditTitle ({ id }) {
     }
     setTitle(newTitle); // 设置新标题
     if (changeSlideTitle(id, newTitle)) {
-      setIsModalVisible(false);
+      setTimeout(() => {
+        setIsModalVisible(false);
+      }, 100);
       message.success('Title updated successfully!');
     } else {
       message.error('Title update failed!');
@@ -49,7 +53,9 @@ function EditTitle ({ id }) {
   };
 
   const handleCancel = () => {
-    setIsModalVisible(false);
+    setTimeout(() => {
+      setIsModalVisible(false);
+    }, 100);
   };
 
   const handleChange = (e) => {

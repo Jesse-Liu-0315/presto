@@ -135,7 +135,7 @@ function EditContent ({ id }) {
             key={index}
             bordered={true}
             onClick={() => setCurrentSlide(index)}
-            title={`${slide.id}`}
+            title={`${slide.id + 1}`}
             extra={<DeleteOutlined onClick={() => deleteSlidePage(index)} />}
             ></StyledCardList>
         ))}
@@ -148,7 +148,7 @@ function EditContent ({ id }) {
           {slides.length > 0 && (
             <>
               <p>{slides[currentSlide].content}</p>
-              <TitleContainer>{`${slides[currentSlide].id}`}</TitleContainer>
+              <TitleContainer>{`${slides[currentSlide].id + 1}`}</TitleContainer>
             </>
           )}
           {slides.length > 1 && (
