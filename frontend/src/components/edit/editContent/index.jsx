@@ -3,7 +3,7 @@ import { Button, Card, message, Dropdown, Space, Modal, Input, Checkbox } from '
 import { PlusOutlined, DeleteOutlined, LeftOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import styled from 'styled-components';
 
-import { getSlideDeatil, addNewPage, deletePage, addNewTextBox, deleteBox, addNewImgBox, addNewVideoBox, moveBox, editDetail } from '../../../utils/slide';
+import { getSlideDeatil, addNewPage, deletePage, addNewTextBox, deleteBox, addNewImgBox, addNewVideoBox, moveBox, editDetail, editTextBox, editImgBox, editVideoBox } from '../../../utils/slide';
 
 const ContainerSlide = styled.div`
   display: flex;
@@ -65,6 +65,7 @@ const SlideContent = styled.div`
   height: 100%;
   position: relative;
   background-color: white;
+  overflow: hidden;
 `;
 const DropdownContainer = styled.div`
   position: absolute;
@@ -126,6 +127,10 @@ function EditContent ({ id }) {
   const [isImageModalVisible, setIsImageModalVisible] = useState(false);
   const [isVideoModalVisible, setIsVideoModalVisible] = useState(false);
   const [isPositionModalVisible, setIsPositionModalVisible] = useState(false);
+
+  const [isEditTextModalVisible, setIsEditTextModalVisible] = useState(false);
+  const [isEditImageModalVisible, setIsEditImageModalVisible] = useState(false);
+  const [isEditVideoModalVisible, setIsEditVideoModalVisible] = useState(false);
   const [text, setText] = useState('');
   const [width, setWidth] = useState('');
   const [height, setHeight] = useState('');
@@ -177,10 +182,19 @@ function EditContent ({ id }) {
     fetchData();
 
     const handleKeyDown = (event) => {
+      if (isTextModalVisible || isImageModalVisible || isVideoModalVisible || isPositionModalVisible || isEditTextModalVisible || isEditImageModalVisible || isEditVideoModalVisible) {
+        return;
+      }
       if (event.key === 'ArrowRight' && currentSlide < slides.length - 1) {
         setCurrentSlide(currentSlide + 1);
       }
       if (event.key === 'ArrowLeft' && currentSlide > 0) {
+        setCurrentSlide(currentSlide - 1);
+      }
+      if (event.key === 'ArrowDown' && currentSlide < slides.length - 1) {
+        setCurrentSlide(currentSlide + 1);
+      }
+      if (event.key === 'ArrowUp' && currentSlide > 0) {
         setCurrentSlide(currentSlide - 1);
       }
     };
@@ -244,6 +258,62 @@ function EditContent ({ id }) {
     }, 100);
   };
 
+  const handleEditTextCancel = () => {
+    setTimeout(() => {
+      setText('');
+      setWidth('');
+      setHeight('');
+      setFontSize('');
+      setColor('');
+      setIsEditTextModalVisible(false);
+    }, 100);
+  };
+
+  const handleEditTextOk = async () => {
+    if (!text) {
+      message.warning('Text cannot be empty!');
+      return;
+    }
+    if (!width) {
+      message.warning('Width cannot be empty!');
+      return;
+    }
+    if (!height) {
+      message.warning('Height cannot be empty!');
+      return;
+    }
+    if (!fontSize) {
+      message.warning('Font size cannot be empty!');
+      return;
+    }
+    if (!color) {
+      message.warning('Color cannot be empty!');
+      return;
+    }
+    const hexRegex = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
+    if (hexRegex.test(color) === false) {
+      message.warning('Invalid color format!');
+      return;
+    }
+    if (width < 0 || height < 0 || fontSize < 0) {
+      message.warning('Width, height and font size cannot be negative!');
+      return;
+    }
+    if (typeof Number(width) !== 'number' || typeof Number(height) !== 'number' || typeof Number(fontSize) !== 'number') {
+      message.warning('Width, height and font size must be numbers!');
+      return;
+    }
+    const result = await editTextBox(id, currentSlide, text, width, height, fontSize, color, currentItemId);
+    if (result) {
+      handleEditTextCancel();
+      const store = await getSlideDeatil(id);
+      setSlides(store.content);
+      message.success('Edit text box successfully!');
+    } else {
+      message.error('Edit text box failed!');
+    }
+  }
+
   const handleTextOk = async () => {
     if (!text) {
       message.warning('Text cannot be empty!');
@@ -289,18 +359,6 @@ function EditContent ({ id }) {
     }
   }
 
-  const handleRightClick = async (e, itemId) => {
-    e.preventDefault();
-    const result = await deleteBox(id, currentSlide, itemId);
-    if (result) {
-      const store = await getSlideDeatil(id);
-      setSlides(store.content);
-      message.success('Delete text box successfully!');
-    } else {
-      message.error('Delete text box failed!');
-    }
-  }
-
   // for img
   const handleImgChange = e => setURL(e.target.value);
   const handleImgWidthChange = e => setWidth(e.target.value);
@@ -315,6 +373,52 @@ function EditContent ({ id }) {
       setHeight('');
     }, 100);
   };
+
+  const handleEditImgCancel = () => {
+    setTimeout(() => {
+      setIsEditImageModalVisible(false);
+      setURL('');
+      setDescription('');
+      setWidth('');
+      setHeight('');
+    }, 100);
+  };
+
+  const handleEditImgOk = async () => {
+    if (!url) {
+      message.warning('URL cannot be empty!');
+      return;
+    }
+    if (!width) {
+      message.warning('Width cannot be empty!');
+      return;
+    }
+    if (!height) {
+      message.warning('Height cannot be empty!');
+      return;
+    }
+    if (!description) {
+      message.warning('Description cannot be empty!');
+      return;
+    }
+    if (width < 0 || height < 0) {
+      message.warning('Width, height and font size cannot be negative!');
+      return;
+    }
+    if (typeof Number(width) !== 'number' || typeof Number(height) !== 'number') {
+      message.warning('Width, height and font size must be numbers!');
+      return;
+    }
+    const result = await editImgBox(id, currentSlide, url, width, height, description, currentItemId);
+    if (result) {
+      handleEditImgCancel();
+      const store = await getSlideDeatil(id);
+      setSlides(store.content);
+      message.success('Edit image box successfully!');
+    } else {
+      message.error('Edit image box failed!');
+    }
+  }
 
   const handleImgOk = async () => {
     if (!url) {
@@ -364,6 +468,47 @@ function EditContent ({ id }) {
     setHeight('');
     setIsVideoModalVisible(false);
   }
+
+  const handleEditVideoCancel = () => {
+    setAutoPlay(false);
+    setURL('');
+    setWidth('');
+    setHeight('');
+    setIsEditVideoModalVisible(false);
+  }
+
+  const handleEditVideoOk = async () => {
+    if (!url) {
+      message.warning('URL cannot be empty!');
+      return;
+    }
+    if (!width) {
+      message.warning('Width cannot be empty!');
+      return;
+    }
+    if (!height) {
+      message.warning('Height cannot be empty!');
+      return;
+    }
+    if (width < 0 || height < 0) {
+      message.warning('Width, height and font size cannot be negative!');
+      return;
+    }
+    if (typeof Number(width) !== 'number' || typeof Number(height) !== 'number') {
+      message.warning('Width, height and font size must be numbers!');
+      return;
+    }
+    const result = await editVideoBox(id, currentSlide, url, width, height, autoPlay, currentItemId);
+    if (result) {
+      handleEditVideoCancel();
+      const store = await getSlideDeatil(id);
+      setSlides(store.content);
+      message.success('Edit video box successfully!');
+    } else {
+      message.error('Edit video box failed!');
+    }
+  }
+
   const handleVideoOk = async () => {
     if (!url) {
       message.warning('URL cannot be empty!');
@@ -399,10 +544,12 @@ function EditContent ({ id }) {
   const handlePositionXChange = e => setPositionX(e.target.value);
   const handlePositionYChange = e => setPositionY(e.target.value);
   const handlePositionCancel = () => {
-    setPositionX('');
-    setPositionY('');
-    setCurrentItemId(0);
-    setIsPositionModalVisible(false);
+    setTimeout(() => {
+      setPositionX('');
+      setPositionY('');
+      setCurrentItemId(0);
+      setIsPositionModalVisible(false);
+    }, 100);
   }
   const handlePositionOk = async () => {
     if (!positionX) {
@@ -506,6 +653,7 @@ function EditContent ({ id }) {
         setPositionY(y);
         setCurrentItemId(ItemId);
         setIsPositionModalVisible(true);
+        setIsEditTextModalVisible(true);
       } else {
         message.error('Edit text box failed!');
       }
@@ -526,6 +674,7 @@ function EditContent ({ id }) {
         setPositionY(y);
         setCurrentItemId(ItemId);
         setIsPositionModalVisible(true);
+        setIsEditImageModalVisible(true);
       } else {
         message.error('Edit image box failed!');
       }
@@ -546,12 +695,23 @@ function EditContent ({ id }) {
         setPositionY(y);
         setCurrentItemId(ItemId);
         setIsPositionModalVisible(true);
+        setIsEditVideoModalVisible(true);
       } else {
         message.error('Edit video box failed!');
       }
     }
   }
-
+  const handleRightClick = async (e, itemId) => {
+    e.preventDefault();
+    const result = await deleteBox(id, currentSlide, itemId);
+    if (result) {
+      const store = await getSlideDeatil(id);
+      setSlides(store.content);
+      message.success('Delete text box successfully!');
+    } else {
+      message.error('Delete text box failed!');
+    }
+  }
   return (
     <ContainerSlide>
       <ScreenLeft>
@@ -604,45 +764,112 @@ function EditContent ({ id }) {
         </SlideContent>
       </ScreenRight>
       <Modal
-        title="Text Box"
+        title="Add Text Box"
         open={isTextModalVisible}
         onOk={handleTextOk}
         onCancel={handleTextCancel}
         okText="Ok"
         cancelText="Cancel"
       >
+        <div>Enter text:</div>
         <Input placeholder="Enter text" value={text} onChange={handleTextChange} autoFocus />
+        <div>Enter width:</div>
         <Input placeholder='Enter width' value={width} onChange={handleTextWidthChange} autoFocus />
+        <div>Enter height:</div>
         <Input placeholder='Enter height' value={height} onChange={handleTextHeightChange} autoFocus />
+        <div>Enter font size:</div>
         <Input placeholder='Enter font size' value={fontSize} onChange={handleTextFontSizeChange} autoFocus />
+        <div>Enter color:</div>
         <Input placeholder='Enter color' value={color} onChange={handleTextColorChange} autoFocus />
       </Modal>
       <Modal
-        title="Image"
+        title="Edit Text Box"
+        open={isEditTextModalVisible}
+        onOk={handleEditTextOk}
+        onCancel={handleEditTextCancel}
+        okText="Ok"
+        cancelText="Cancel"
+      >
+        <div>Enter new text:</div>
+        <Input placeholder="Enter text" value={text} onChange={handleTextChange} autoFocus />
+        <div>Enter new width:</div>
+        <Input placeholder='Enter width' value={width} onChange={handleTextWidthChange} autoFocus />
+        <div>Enter new height:</div>
+        <Input placeholder='Enter height' value={height} onChange={handleTextHeightChange} autoFocus />
+        <div>Enter new font size:</div>
+        <Input placeholder='Enter font size' value={fontSize} onChange={handleTextFontSizeChange} autoFocus />
+        <div>Enter new color:</div>
+        <Input placeholder='Enter color' value={color} onChange={handleTextColorChange} autoFocus />
+      </Modal>
+
+      <Modal
+        title="Add Image"
         open={isImageModalVisible}
         onOk={handleImgOk}
         onCancel={handleImgCancel}
         okText="Ok"
         cancelText="Cancel"
       >
+        <div>Enter URL:</div>
         <Input placeholder="Enter URL or a base64" value={url} onChange={handleImgChange} autoFocus />
+        <div>Enter width:</div>
         <Input placeholder='Enter width' value={width} onChange={handleImgWidthChange} autoFocus />
+        <div>Enter height:</div>
         <Input placeholder='Enter height' value={height} onChange={handleImgHeightChange} autoFocus />
+        <div>Enter description:</div>
         <Input placeholder='Enter description' value={description} onChange={handleImgDescriptionChange} autoFocus />
       </Modal>
       <Modal
-        title="Video"
+        title="Edit Image"
+        open={isEditImageModalVisible}
+        onOk={handleEditImgOk}
+        onCancel={handleEditImgCancel}
+        okText="Ok"
+        cancelText="Cancel"
+      >
+        <div>Enter new URL:</div>
+        <Input placeholder="Enter URL or a base64" value={url} onChange={handleImgChange} autoFocus />
+        <div>Enter width:</div>
+        <Input placeholder='Enter width' value={width} onChange={handleImgWidthChange} autoFocus />
+        <div>Enter height:</div>
+        <Input placeholder='Enter height' value={height} onChange={handleImgHeightChange} autoFocus />
+        <div>Enter description:</div>
+        <Input placeholder='Enter description' value={description} onChange={handleImgDescriptionChange} autoFocus />
+      </Modal>
+
+      <Modal
+        title="Add Video"
         open={isVideoModalVisible}
         onOk={handleVideoOk}
         onCancel={handleVideoCancel}
         okText="Ok"
         cancelText="Cancel"
       >
+        <div>Enter URL:</div>
         <Input placeholder="Enter URL" value={url} onChange={handleVideoChange} autoFocus />
+        <div>Enter width:</div>
         <Input placeholder='Enter width' value={width} onChange={handleVideoWidthChange} autoFocus />
+        <div>Enter height:</div>
         <Input placeholder='Enter height' value={height} onChange={handleVideoHeightChange} autoFocus />
         <Checkbox checked={autoPlay} onChange={toggleAutoplay}>Autoplay</Checkbox>
       </Modal>
+      <Modal
+        title="Edit Video"
+        open={isEditVideoModalVisible}
+        onOk={handleEditVideoOk}
+        onCancel={handleEditVideoCancel}
+        okText="Ok"
+        cancelText="Cancel"
+      >
+        <div>Enter new URL:</div>
+        <Input placeholder="Enter URL" value={url} onChange={handleVideoChange} autoFocus />
+        <div>Enter new width:</div>
+        <Input placeholder='Enter width' value={width} onChange={handleVideoWidthChange} autoFocus />
+        <div>Enter new height:</div>
+        <Input placeholder='Enter height' value={height} onChange={handleVideoHeightChange} autoFocus />
+        <Checkbox checked={autoPlay} onChange={toggleAutoplay}>Autoplay</Checkbox>
+      </Modal>
+
       <Modal
         title="Edit Position"
         open={isPositionModalVisible}
@@ -651,7 +878,9 @@ function EditContent ({ id }) {
         okText="Update"
         cancelText="Cancel"
       >
+        <div>Enter new position X:</div>
         <Input placeholder='Enter x' value={positionX} onChange={handlePositionXChange} autoFocus />
+        <div>Enter new position Y:</div>
         <Input placeholder='Enter y' value={positionY} onChange={handlePositionYChange} autoFocus />
       </Modal>
     </ContainerSlide>

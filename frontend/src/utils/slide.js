@@ -11,9 +11,10 @@ export async function deleteSlide (id) {
   return await putStore(store);
 }
 
-export async function changeSlideTitle (id, title) {
+export async function changeSlideTitle (id, title, description) {
   const store = await getStore();
   store[id].title = title;
+  store[id].description = description;
   return await putStore(store);
 }
 
@@ -110,4 +111,35 @@ export async function editDetail (id, currentSlide, index) {
   const store = await getStore();
   const result = store[id].content[currentSlide].content[index];
   return result;
+}
+
+export async function editTextBox (id, currentSlide, text, width, height, fontSize, color, index) {
+  const store = await getStore();
+  const result = store[id].content[currentSlide].content[index];
+  result.content = text;
+  result.style.width = width;
+  result.style.height = height;
+  result.style.fontSize = fontSize;
+  result.style.color = color;
+  return await putStore(store);
+}
+
+export async function editImgBox (id, currentSlide, url, width, height, description, index) {
+  const store = await getStore();
+  const result = store[id].content[currentSlide].content[index];
+  result.content = url;
+  result.style.width = width;
+  result.style.height = height;
+  result.description = description;
+  return await putStore(store);
+}
+
+export async function editVideoBox (id, currentSlide, url, width, height, autoPlay, index) {
+  const store = await getStore();
+  const result = store[id].content[currentSlide].content[index];
+  result.content = url;
+  result.style.width = width;
+  result.style.height = height;
+  result.autoPlay = autoPlay;
+  return await putStore(store);
 }

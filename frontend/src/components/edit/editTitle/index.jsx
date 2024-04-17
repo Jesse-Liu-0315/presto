@@ -18,13 +18,16 @@ function EditTitle ({ id }) {
   const [title, setTitle] = useState(''); // 初始化为空字符串
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [newTitle, setNewTitle] = useState('');
+  const [descriptions, setDescriptions] = useState('');
 
   useEffect(() => {
     async function fetchData () {
       const store = await getSlideDeatil(id);
       const initialTitle = store.title;
+      const initialDescriptions = store.descriptions;
       setTitle(initialTitle);
       setNewTitle(initialTitle);
+      setDescriptions(initialDescriptions);
     }
     fetchData();
   }, [id]); // 依赖项id，当id变化时重新加载数据
@@ -42,7 +45,7 @@ function EditTitle ({ id }) {
       return;
     }
     setTitle(newTitle); // 设置新标题
-    if (changeSlideTitle(id, newTitle)) {
+    if (changeSlideTitle(id, newTitle, descriptions)) {
       setTimeout(() => {
         setIsModalVisible(false);
       }, 100);
@@ -58,9 +61,13 @@ function EditTitle ({ id }) {
     }, 100);
   };
 
-  const handleChange = (e) => {
+  const handleChangeTitle = (e) => {
     setNewTitle(e.target.value);
   };
+
+  const handleChangeDescription = (e) => {
+    setDescriptions(e.target.value)
+  }
 
   return (
     <div>
@@ -77,7 +84,10 @@ function EditTitle ({ id }) {
         okText="Update"
         cancelText="Cancel"
       >
-        <Input value={newTitle} onChange={handleChange} autoFocus />
+        <div>Title</div>
+        <Input value={newTitle} onChange={handleChangeTitle} autoFocus />
+        <div>Description</div>
+        <Input value={descriptions} onChange={handleChangeDescription} autoFocus/>
       </Modal>
     </div>
   );
