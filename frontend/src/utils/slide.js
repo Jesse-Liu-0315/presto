@@ -37,3 +37,30 @@ export async function deletePage (id, index) {
   });
   return await putStore(store);
 }
+
+export async function addNewTextBox (id, currentSlide, text, width, height, fontSize, color) {
+  const store = await getStore();
+  store[id].content[currentSlide].content.push({
+    id: store[id].content[currentSlide].content.length,
+    type: 'text',
+    content: text,
+    style: {
+      width,
+      height,
+      fontSize,
+      color,
+      x: 0,
+      y: 0
+    }
+  });
+  return await putStore(store);
+}
+
+export async function deleteTextBox (id, currentSlide, index) {
+  const store = await getStore();
+  store[id].content[currentSlide].content.splice(index, 1);
+  store[id].content[currentSlide].content.forEach((element, idx) => {
+    element.id = idx;
+  })
+  return await putStore(store);
+}

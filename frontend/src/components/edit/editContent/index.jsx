@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Button, Card, message } from 'antd';
-import { PlusOutlined, DeleteOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
+import { Button, Card, message, Dropdown, Space, Modal, Input } from 'antd';
+import { PlusOutlined, DeleteOutlined, LeftOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import styled from 'styled-components';
 
-import { getSlideDeatil, addNewPage, deletePage } from '../../../utils/slide';
+import { getSlideDeatil, addNewPage, deletePage, addNewTextBox, deleteTextBox } from '../../../utils/slide';
 
 const ContainerSlide = styled.div`
   display: flex;
@@ -14,7 +14,7 @@ const ContainerSlide = styled.div`
 `;
 
 const ScreenLeft = styled.div`
-  width: 30%;
+  width: 20%;
   height: 100%;
   background-color: #f0f0f0;
   overflow-y: scroll;
@@ -25,7 +25,7 @@ const ScreenLeft = styled.div`
 `;
 
 const ScreenRight = styled.div`
-  width: 70%;
+  width: 80%;
   height: 100%;
   background-color: #f0f0f0;
   padding: 30px;
@@ -42,6 +42,9 @@ const LeftRightButton = styled.div`
   position: absolute;
   right: 20px;
   bottom: 20px;
+  z-index: 100;
+
+  
 `;
 const TitleContainer = styled.div`
   position: absolute;
@@ -63,12 +66,58 @@ const SlideContent = styled.div`
   position: relative;
   background-color: white;
 `;
+const DropdownContainer = styled.div`
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 100;
+  
+  &:hover {
+    cursor: pointer;
+  }
+`;
+const StyledSpace = styled(Space)`
+  color: #1677FF;
+`;
+const TextContainer = styled.div`
+  width: ${props => props.width}%;
+  height: ${props => props.height}%;
+  font-size: ${props => props.fontSize}em;
+  color: ${props => props.color};
+  position: absolute;
+  left: ${props => props.x}px;
+  top: ${props => props.y}px;
+  overflow: hidden;
+  border: 1px solid rgba(220, 220, 220, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; // 左对齐
+  justify-content: flex-start; // 从顶部开始
+`;
 
 function EditContent ({ id }) {
   const [slides, setSlides] = useState([]);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isTextModalVisible, setIsTextModalVisible] = useState(false);
+  const [text, setText] = useState('');
+  const [width, setWidth] = useState('');
+  const [height, setHeight] = useState('');
+  const [fontSize, setFontSize] = useState('');
+  const [color, setColor] = useState('');
+
   const isMounted = useRef(true);
 
+  // for dropdown
+  const items = [
+    {
+      key: '1',
+      label: (
+        <a target="_blank" onClick={() => setIsTextModalVisible(true)}>
+          Add Text Box
+        </a>
+      )
+    }
+  ]
   useEffect(() => {
     const fetchData = async () => {
       const store = await getSlideDeatil(id);
@@ -129,6 +178,119 @@ function EditContent ({ id }) {
     }
   };
 
+  const handleCancel = () => {
+    setTimeout(() => {
+      setText('');
+      setWidth('');
+      setHeight('');
+      setFontSize('');
+      setColor('');
+      setIsTextModalVisible(false);
+    }, 100);
+  };
+
+  const handleTextChange = (e) => {
+    setText(e.target.value);
+  };
+
+  const handleWidthChange = (e) => {
+    setWidth(e.target.value);
+  };
+
+  const handleHeightChange = (e) => {
+    setHeight(e.target.value);
+  };
+
+  const handleFontSizeChange = (e) => {
+    setFontSize(e.target.value);
+  }
+
+  const handleColorChange = (e) => {
+    setColor(e.target.value);
+  }
+
+  const handleOk = async () => {
+    if (!text) {
+      message.warning('Text cannot be empty!');
+      return;
+    }
+    if (!width) {
+      message.warning('Width cannot be empty!');
+      return;
+    }
+    if (!height) {
+      message.warning('Height cannot be empty!');
+      return;
+    }
+    if (!fontSize) {
+      message.warning('Font size cannot be empty!');
+      return;
+    }
+    if (!color) {
+      message.warning('Color cannot be empty!');
+      return;
+    }
+    const hexRegex = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
+    if (hexRegex.test(color) === false) {
+      message.warning('Invalid color format!');
+      return;
+    }
+    if (width < 0 || height < 0 || fontSize < 0) {
+      message.warning('Width, height and font size cannot be negative!');
+      return;
+    }
+    if (typeof Number(width) !== 'number' || typeof Number(height) !== 'number' || typeof Number(fontSize) !== 'number') {
+      message.warning('Width, height and font size must be numbers!');
+      return;
+    }
+    const result = await addNewTextBox(id, currentSlide, text, width, height, fontSize, color);
+    if (result) {
+      setTimeout(() => {
+        setIsTextModalVisible(false);
+        setText('');
+        setWidth('');
+        setHeight('');
+        setFontSize('');
+        setColor('');
+      }, 100);
+      const store = await getSlideDeatil(id);
+      setSlides(store.content);
+      message.success('Add text box successfully!');
+    } else {
+      message.error('Add text box failed!');
+    }
+  }
+
+  const handleRightClick = async (e, itemId) => {
+    e.preventDefault();
+    const result = await deleteTextBox(id, currentSlide, itemId);
+    if (result) {
+      const store = await getSlideDeatil(id);
+      setSlides(store.content);
+      message.success('Delete text box successfully!');
+    } else {
+      message.error('Delete text box failed!');
+    }
+  }
+
+  const generateActiveItems = (content) => {
+    console.log(content);
+    return content.map(item => (
+      <TextContainer
+        key={item.id}
+        width={item.style.width}
+        height={item.style.height}
+        fontSize={item.style.fontSize}
+        color={item.style.color}
+        x={item.style.x}
+        y={item.style.y}
+        onContextMenu={(e) => handleRightClick(e, item.id)}
+      >
+        {item.content}
+      </TextContainer>
+    ));
+  }
+
   return (
     <ContainerSlide>
       <ScreenLeft>
@@ -150,8 +312,22 @@ function EditContent ({ id }) {
         <SlideContent>
           {slides.length > 0 && (
             <>
-              <p>{slides[currentSlide].content}</p>
               <TitleContainer>{`${slides[currentSlide].id + 1}`}</TitleContainer>
+              <DropdownContainer>
+                <Dropdown
+                  menu={{
+                    items,
+                  }}
+                >
+                  <a onClick={(e) => e.preventDefault()}>
+                    <StyledSpace>
+                      Action
+                      <DownOutlined />
+                    </StyledSpace>
+                  </a>
+                </Dropdown>
+              </DropdownContainer>
+              {generateActiveItems(slides[currentSlide].content)}
             </>
           )}
           {slides.length > 1 && (
@@ -166,7 +342,20 @@ function EditContent ({ id }) {
           )}
         </SlideContent>
       </ScreenRight>
-
+      <Modal
+        title="Add Text Box"
+        open={isTextModalVisible}
+        onOk={handleOk}
+        onCancel={handleCancel}
+        okText="Add"
+        cancelText="Cancel"
+      >
+        <Input placeholder="Enter text" value={text} onChange={handleTextChange} autoFocus />
+        <Input placeholder='Enter width' value={width} onChange={handleWidthChange} autoFocus />
+        <Input placeholder='Enter height' value={height} onChange={handleHeightChange} autoFocus />
+        <Input placeholder='Enter font size' value={fontSize} onChange={handleFontSizeChange} autoFocus />
+        <Input placeholder='Enter color' value={color} onChange={handleColorChange} autoFocus />
+      </Modal>
     </ContainerSlide>
   );
 }
