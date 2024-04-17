@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Button, Card, message, Dropdown, Space, Modal, Input, Checkbox } from 'antd';
+import { Button, Card, message, Dropdown, Space, Modal, Input, Checkbox, Select } from 'antd';
 import { PlusOutlined, DeleteOutlined, LeftOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import styled from 'styled-components';
 
@@ -80,6 +80,9 @@ const DropdownContainer = styled.div`
 const StyledSpace = styled(Space)`
   color: #1677FF;
 `;
+const StyledSelect = styled(Select)`
+  width: 100%;
+`;
 const TextContainer = styled.div`
   width: ${props => props.width}%;
   height: ${props => props.height}%;
@@ -94,6 +97,7 @@ const TextContainer = styled.div`
   flex-direction: column;
   align-items: flex-start; // 左对齐
   justify-content: flex-start; // 从顶部开始
+  font-family: ${props => props.fontFamily};
 `;
 const ImageContainer = styled.div`
   width: ${props => props.width}%;
@@ -141,6 +145,7 @@ function EditContent ({ id }) {
   const [autoPlay, setAutoPlay] = useState(false);
   const [positionX, setPositionX] = useState('');
   const [positionY, setPositionY] = useState('');
+  const [fontFamily, setFontFamily] = useState('');
   const [currentItemId, setCurrentItemId] = useState(0);
 
   const isMounted = useRef(true);
@@ -247,6 +252,7 @@ function EditContent ({ id }) {
   const handleTextHeightChange = e => setHeight(e.target.value);
   const handleTextFontSizeChange = e => setFontSize(e.target.value);
   const handleTextColorChange = e => setColor(e.target.value);
+  const handleTextFontFamilyChange = value => setFontFamily(value);
   const handleTextCancel = () => {
     setTimeout(() => {
       setText('');
@@ -265,6 +271,7 @@ function EditContent ({ id }) {
       setHeight('');
       setFontSize('');
       setColor('');
+      setFontFamily('');
       setIsEditTextModalVisible(false);
     }, 100);
   };
@@ -290,6 +297,10 @@ function EditContent ({ id }) {
       message.warning('Color cannot be empty!');
       return;
     }
+    if (!fontFamily) {
+      message.warning('Font family cannot be empty!');
+      return;
+    }
     const hexRegex = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
     if (hexRegex.test(color) === false) {
       message.warning('Invalid color format!');
@@ -303,7 +314,7 @@ function EditContent ({ id }) {
       message.warning('Width, height and font size must be numbers!');
       return;
     }
-    const result = await editTextBox(id, currentSlide, text, width, height, fontSize, color, currentItemId);
+    const result = await editTextBox(id, currentSlide, text, width, height, fontSize, color, fontFamily, currentItemId);
     if (result) {
       handleEditTextCancel();
       const store = await getSlideDeatil(id);
@@ -592,6 +603,7 @@ function EditContent ({ id }) {
             color={item.style.color}
             x={item.style.x}
             y={item.style.y}
+            fontFamily={item.style.fontFamily}
             onContextMenu={(e) => handleRightClick(e, item.id)}
             onDoubleClick={() => handleDoubleClick(item.id, item.type)}
           >
@@ -644,6 +656,7 @@ function EditContent ({ id }) {
         const color = result.style.color;
         const x = result.style.x;
         const y = result.style.y;
+        const frontFamily = result.style.fontFamily;
         setText(text);
         setWidth(width);
         setHeight(height);
@@ -651,6 +664,7 @@ function EditContent ({ id }) {
         setColor(color);
         setPositionX(x);
         setPositionY(y);
+        setFontFamily(frontFamily);
         setCurrentItemId(ItemId);
         setIsPositionModalVisible(true);
         setIsEditTextModalVisible(true);
@@ -712,6 +726,9 @@ function EditContent ({ id }) {
       message.error('Delete text box failed!');
     }
   }
+
+  const { Option } = Select;
+
   return (
     <ContainerSlide>
       <ScreenLeft>
@@ -800,6 +817,17 @@ function EditContent ({ id }) {
         <Input placeholder='Enter font size' value={fontSize} onChange={handleTextFontSizeChange} autoFocus />
         <div>Enter new color:</div>
         <Input placeholder='Enter color' value={color} onChange={handleTextColorChange} autoFocus />
+        <div>Select font family:</div>
+        <StyledSelect value={fontFamily} onChange={handleTextFontFamilyChange}>
+          <Option value="Arial">Arial</Option>
+          <Option value="Georgia">Georgia</Option>
+          <Option value="Times New Roman">Times New Roman</Option>
+          <Option value="Courier New">Courier New</Option>
+          <Option value="Verdana">Verdana</Option>
+          <Option value="Trebuchet MS">Trebuchet MS</Option>
+          <Option value="Garamond">Garamond</Option>
+          <Option value="Comic Sans MS">Comic Sans MS</Option>
+        </StyledSelect>
       </Modal>
 
       <Modal

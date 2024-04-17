@@ -51,7 +51,8 @@ export async function addNewTextBox (id, currentSlide, text, width, height, font
       fontSize,
       color,
       x: 0,
-      y: 0
+      y: 0,
+      fontFamily: 'Arial'
     }
   });
   return await putStore(store);
@@ -113,7 +114,7 @@ export async function editDetail (id, currentSlide, index) {
   return result;
 }
 
-export async function editTextBox (id, currentSlide, text, width, height, fontSize, color, index) {
+export async function editTextBox (id, currentSlide, text, width, height, fontSize, color, fontFamily, index) {
   const store = await getStore();
   const result = store[id].content[currentSlide].content[index];
   result.content = text;
@@ -121,6 +122,7 @@ export async function editTextBox (id, currentSlide, text, width, height, fontSi
   result.style.height = height;
   result.style.fontSize = fontSize;
   result.style.color = color;
+  result.style.fontFamily = fontFamily;
   return await putStore(store);
 }
 
