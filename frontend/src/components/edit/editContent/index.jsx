@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Button, Card, message, Dropdown, Space, Modal, Input } from 'antd';
+import { Button, Card, message, Dropdown, Space, Modal, Input, Checkbox } from 'antd';
 import { PlusOutlined, DeleteOutlined, LeftOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import styled from 'styled-components';
 
-import { getSlideDeatil, addNewPage, deletePage, addNewTextBox, deleteTextBox } from '../../../utils/slide';
+import { getSlideDeatil, addNewPage, deletePage, addNewTextBox, deleteBox, addNewImgBox, addNewVideoBox, moveBox, editDetail } from '../../../utils/slide';
 
 const ContainerSlide = styled.div`
   display: flex;
@@ -85,10 +85,34 @@ const TextContainer = styled.div`
   font-size: ${props => props.fontSize}em;
   color: ${props => props.color};
   position: absolute;
-  left: ${props => props.x}px;
-  top: ${props => props.y}px;
+  left: ${props => props.x}%;
+  top: ${props => props.y}%;
   overflow: hidden;
   border: 1px solid rgba(220, 220, 220, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; // 左对齐
+  justify-content: flex-start; // 从顶部开始
+`;
+const ImageContainer = styled.div`
+  width: ${props => props.width}%;
+  height: ${props => props.height}%;
+  position: absolute;
+  left: ${props => props.x}%;
+  top: ${props => props.y}%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; // 左对齐
+  justify-content: flex-start; // 从顶部开始
+`;
+const VideoContainer = styled.div`
+  width: ${props => props.width}%;
+  height: ${props => props.height}%;
+  position: absolute;
+  left: ${props => props.x}%;
+  top: ${props => props.y}%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start; // 左对齐
@@ -99,11 +123,20 @@ function EditContent ({ id }) {
   const [slides, setSlides] = useState([]);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isTextModalVisible, setIsTextModalVisible] = useState(false);
+  const [isImageModalVisible, setIsImageModalVisible] = useState(false);
+  const [isVideoModalVisible, setIsVideoModalVisible] = useState(false);
+  const [isPositionModalVisible, setIsPositionModalVisible] = useState(false);
   const [text, setText] = useState('');
   const [width, setWidth] = useState('');
   const [height, setHeight] = useState('');
   const [fontSize, setFontSize] = useState('');
   const [color, setColor] = useState('');
+  const [url, setURL] = useState('');
+  const [description, setDescription] = useState('');
+  const [autoPlay, setAutoPlay] = useState(false);
+  const [positionX, setPositionX] = useState('');
+  const [positionY, setPositionY] = useState('');
+  const [currentItemId, setCurrentItemId] = useState(0);
 
   const isMounted = useRef(true);
 
@@ -114,6 +147,22 @@ function EditContent ({ id }) {
       label: (
         <a target="_blank" onClick={() => setIsTextModalVisible(true)}>
           Add Text Box
+        </a>
+      )
+    },
+    {
+      key: '2',
+      label: (
+        <a target="_blank" onClick={() => setIsImageModalVisible(true)}>
+          Add Image
+        </a>
+      )
+    },
+    {
+      key: '3',
+      label: (
+        <a target="_blank" onClick={() => setIsVideoModalVisible(true)}>
+          Add Video
         </a>
       )
     }
@@ -178,7 +227,13 @@ function EditContent ({ id }) {
     }
   };
 
-  const handleCancel = () => {
+  // for text box
+  const handleTextChange = e => setText(e.target.value);
+  const handleTextWidthChange = e => setWidth(e.target.value);
+  const handleTextHeightChange = e => setHeight(e.target.value);
+  const handleTextFontSizeChange = e => setFontSize(e.target.value);
+  const handleTextColorChange = e => setColor(e.target.value);
+  const handleTextCancel = () => {
     setTimeout(() => {
       setText('');
       setWidth('');
@@ -189,27 +244,7 @@ function EditContent ({ id }) {
     }, 100);
   };
 
-  const handleTextChange = (e) => {
-    setText(e.target.value);
-  };
-
-  const handleWidthChange = (e) => {
-    setWidth(e.target.value);
-  };
-
-  const handleHeightChange = (e) => {
-    setHeight(e.target.value);
-  };
-
-  const handleFontSizeChange = (e) => {
-    setFontSize(e.target.value);
-  }
-
-  const handleColorChange = (e) => {
-    setColor(e.target.value);
-  }
-
-  const handleOk = async () => {
+  const handleTextOk = async () => {
     if (!text) {
       message.warning('Text cannot be empty!');
       return;
@@ -245,14 +280,7 @@ function EditContent ({ id }) {
     }
     const result = await addNewTextBox(id, currentSlide, text, width, height, fontSize, color);
     if (result) {
-      setTimeout(() => {
-        setIsTextModalVisible(false);
-        setText('');
-        setWidth('');
-        setHeight('');
-        setFontSize('');
-        setColor('');
-      }, 100);
+      handleTextCancel();
       const store = await getSlideDeatil(id);
       setSlides(store.content);
       message.success('Add text box successfully!');
@@ -263,7 +291,7 @@ function EditContent ({ id }) {
 
   const handleRightClick = async (e, itemId) => {
     e.preventDefault();
-    const result = await deleteTextBox(id, currentSlide, itemId);
+    const result = await deleteBox(id, currentSlide, itemId);
     if (result) {
       const store = await getSlideDeatil(id);
       setSlides(store.content);
@@ -273,22 +301,255 @@ function EditContent ({ id }) {
     }
   }
 
+  // for img
+  const handleImgChange = e => setURL(e.target.value);
+  const handleImgWidthChange = e => setWidth(e.target.value);
+  const handleImgHeightChange = e => setHeight(e.target.value);
+  const handleImgDescriptionChange = e => setDescription(e.target.value);
+  const handleImgCancel = () => {
+    setTimeout(() => {
+      setIsImageModalVisible(false);
+      setURL('');
+      setDescription('');
+      setWidth('');
+      setHeight('');
+    }, 100);
+  };
+
+  const handleImgOk = async () => {
+    if (!url) {
+      message.warning('URL cannot be empty!');
+      return;
+    }
+    if (!width) {
+      message.warning('Width cannot be empty!');
+      return;
+    }
+    if (!height) {
+      message.warning('Height cannot be empty!');
+      return;
+    }
+    if (!description) {
+      message.warning('Description cannot be empty!');
+      return;
+    }
+    if (width < 0 || height < 0) {
+      message.warning('Width, height and font size cannot be negative!');
+      return;
+    }
+    if (typeof Number(width) !== 'number' || typeof Number(height) !== 'number') {
+      message.warning('Width, height and font size must be numbers!');
+      return;
+    }
+    const result = await addNewImgBox(id, currentSlide, url, width, height, description);
+    if (result) {
+      handleImgCancel();
+      const store = await getSlideDeatil(id);
+      setSlides(store.content);
+      message.success('Add image box successfully!');
+    } else {
+      message.error('Add image box failed!');
+    }
+  }
+
+  // for video
+  const handleVideoChange = e => setURL(e.target.value);
+  const handleVideoWidthChange = e => setWidth(e.target.value);
+  const handleVideoHeightChange = e => setHeight(e.target.value);
+  const toggleAutoplay = () => setAutoPlay(!autoPlay);
+  const handleVideoCancel = () => {
+    setAutoPlay(false);
+    setURL('');
+    setWidth('');
+    setHeight('');
+    setIsVideoModalVisible(false);
+  }
+  const handleVideoOk = async () => {
+    if (!url) {
+      message.warning('URL cannot be empty!');
+      return;
+    }
+    if (!width) {
+      message.warning('Width cannot be empty!');
+      return;
+    }
+    if (!height) {
+      message.warning('Height cannot be empty!');
+      return;
+    }
+    if (width < 0 || height < 0) {
+      message.warning('Width, height and font size cannot be negative!');
+      return;
+    }
+    if (typeof Number(width) !== 'number' || typeof Number(height) !== 'number') {
+      message.warning('Width, height and font size must be numbers!');
+      return;
+    }
+    const result = await addNewVideoBox(id, currentSlide, url, width, height, autoPlay);
+    if (result) {
+      handleVideoCancel();
+      const store = await getSlideDeatil(id);
+      setSlides(store.content);
+      message.success('Add video box successfully!');
+    } else {
+      message.error('Add video box failed!');
+    }
+  }
+  // for position
+  const handlePositionXChange = e => setPositionX(e.target.value);
+  const handlePositionYChange = e => setPositionY(e.target.value);
+  const handlePositionCancel = () => {
+    setPositionX('');
+    setPositionY('');
+    setCurrentItemId(0);
+    setIsPositionModalVisible(false);
+  }
+  const handlePositionOk = async () => {
+    if (!positionX) {
+      message.warning('X cannot be empty!');
+      return;
+    }
+    if (!positionY) {
+      message.warning('Y cannot be empty!');
+      return;
+    }
+    if (positionX < 0 || positionY < 0) {
+      message.warning('X and Y cannot be negative!');
+      return;
+    }
+    if (typeof Number(positionX) !== 'number' || typeof Number(positionY) !== 'number') {
+      message.warning('X and Y must be numbers!');
+      return;
+    }
+    const result = await moveBox(id, currentSlide, currentItemId, positionX, positionY);
+    if (result) {
+      handlePositionCancel();
+      const store = await getSlideDeatil(id);
+      setSlides(store.content);
+      message.success('Move box successfully!');
+    } else {
+      message.error('Move box failed!');
+    }
+  }
+
   const generateActiveItems = (content) => {
     console.log(content);
-    return content.map(item => (
-      <TextContainer
-        key={item.id}
-        width={item.style.width}
-        height={item.style.height}
-        fontSize={item.style.fontSize}
-        color={item.style.color}
-        x={item.style.x}
-        y={item.style.y}
-        onContextMenu={(e) => handleRightClick(e, item.id)}
-      >
-        {item.content}
-      </TextContainer>
-    ));
+    return content.map(item => {
+      if (item.type === 'text') {
+        return (
+          <TextContainer
+            key={item.id}
+            width={item.style.width}
+            height={item.style.height}
+            fontSize={item.style.fontSize}
+            color={item.style.color}
+            x={item.style.x}
+            y={item.style.y}
+            onContextMenu={(e) => handleRightClick(e, item.id)}
+            onDoubleClick={() => handleDoubleClick(item.id, item.type)}
+          >
+            {item.content}
+          </TextContainer>
+        );
+      } else if (item.type === 'image') {
+        return (
+          <ImageContainer
+            key={item.id}
+            width={item.style.width}
+            height={item.style.height}
+            x={item.style.x}
+            y={item.style.y}
+            onContextMenu={(e) => handleRightClick(e, item.id)}
+            onDoubleClick={() => handleDoubleClick(item.id, item.type)}
+          >
+            <img src={item.content} alt={item.description} style={{ width: '100%', height: '100%' }} />
+          </ImageContainer>
+        );
+      } else if (item.type === 'video') {
+        return (
+          <VideoContainer
+            key={item.id}
+            width={item.style.width}
+            height={item.style.height}
+            x={item.style.x}
+            y={item.style.y}
+            onContextMenu={(e) => handleRightClick(e, item.id)}
+            onDoubleClick={() => handleDoubleClick(item.id, item.type)}
+          >
+            <video width="100%" height="100%" controls={true} autoPlay={item.autoPlay}>
+              <source src={item.content} type="video/mp4" />
+            </video>
+          </VideoContainer>
+        )
+      }
+      return null;
+    });
+  }
+
+  const handleDoubleClick = async (ItemId, ItemType) => {
+    if (ItemType === 'text') {
+      const result = await editDetail(id, currentSlide, ItemId);
+      if (result) {
+        const text = result.content;
+        const width = result.style.width;
+        const height = result.style.height;
+        const fontSize = result.style.fontSize;
+        const color = result.style.color;
+        const x = result.style.x;
+        const y = result.style.y;
+        setText(text);
+        setWidth(width);
+        setHeight(height);
+        setFontSize(fontSize);
+        setColor(color);
+        setPositionX(x);
+        setPositionY(y);
+        setCurrentItemId(ItemId);
+        setIsPositionModalVisible(true);
+      } else {
+        message.error('Edit text box failed!');
+      }
+    } else if (ItemType === 'image') {
+      const result = await editDetail(id, currentSlide, ItemId);
+      if (result) {
+        const url = result.content;
+        const width = result.style.width;
+        const height = result.style.height;
+        const description = result.description;
+        const x = result.style.x;
+        const y = result.style.y;
+        setURL(url);
+        setWidth(width);
+        setHeight(height);
+        setDescription(description);
+        setPositionX(x);
+        setPositionY(y);
+        setCurrentItemId(ItemId);
+        setIsPositionModalVisible(true);
+      } else {
+        message.error('Edit image box failed!');
+      }
+    } else if (ItemType === 'video') {
+      const result = await editDetail(id, currentSlide, ItemId);
+      if (result) {
+        const url = result.content;
+        const width = result.style.width;
+        const height = result.style.height;
+        const autoPlay = result.autoPlay;
+        const x = result.style.x;
+        const y = result.style.y;
+        setURL(url);
+        setWidth(width);
+        setHeight(height);
+        setAutoPlay(autoPlay);
+        setPositionX(x);
+        setPositionY(y);
+        setCurrentItemId(ItemId);
+        setIsPositionModalVisible(true);
+      } else {
+        message.error('Edit video box failed!');
+      }
+    }
   }
 
   return (
@@ -343,18 +604,55 @@ function EditContent ({ id }) {
         </SlideContent>
       </ScreenRight>
       <Modal
-        title="Add Text Box"
+        title="Text Box"
         open={isTextModalVisible}
-        onOk={handleOk}
-        onCancel={handleCancel}
-        okText="Add"
+        onOk={handleTextOk}
+        onCancel={handleTextCancel}
+        okText="Ok"
         cancelText="Cancel"
       >
         <Input placeholder="Enter text" value={text} onChange={handleTextChange} autoFocus />
-        <Input placeholder='Enter width' value={width} onChange={handleWidthChange} autoFocus />
-        <Input placeholder='Enter height' value={height} onChange={handleHeightChange} autoFocus />
-        <Input placeholder='Enter font size' value={fontSize} onChange={handleFontSizeChange} autoFocus />
-        <Input placeholder='Enter color' value={color} onChange={handleColorChange} autoFocus />
+        <Input placeholder='Enter width' value={width} onChange={handleTextWidthChange} autoFocus />
+        <Input placeholder='Enter height' value={height} onChange={handleTextHeightChange} autoFocus />
+        <Input placeholder='Enter font size' value={fontSize} onChange={handleTextFontSizeChange} autoFocus />
+        <Input placeholder='Enter color' value={color} onChange={handleTextColorChange} autoFocus />
+      </Modal>
+      <Modal
+        title="Image"
+        open={isImageModalVisible}
+        onOk={handleImgOk}
+        onCancel={handleImgCancel}
+        okText="Ok"
+        cancelText="Cancel"
+      >
+        <Input placeholder="Enter URL or a base64" value={url} onChange={handleImgChange} autoFocus />
+        <Input placeholder='Enter width' value={width} onChange={handleImgWidthChange} autoFocus />
+        <Input placeholder='Enter height' value={height} onChange={handleImgHeightChange} autoFocus />
+        <Input placeholder='Enter description' value={description} onChange={handleImgDescriptionChange} autoFocus />
+      </Modal>
+      <Modal
+        title="Video"
+        open={isVideoModalVisible}
+        onOk={handleVideoOk}
+        onCancel={handleVideoCancel}
+        okText="Ok"
+        cancelText="Cancel"
+      >
+        <Input placeholder="Enter URL" value={url} onChange={handleVideoChange} autoFocus />
+        <Input placeholder='Enter width' value={width} onChange={handleVideoWidthChange} autoFocus />
+        <Input placeholder='Enter height' value={height} onChange={handleVideoHeightChange} autoFocus />
+        <Checkbox checked={autoPlay} onChange={toggleAutoplay}>Autoplay</Checkbox>
+      </Modal>
+      <Modal
+        title="Edit Position"
+        open={isPositionModalVisible}
+        onOk={handlePositionOk}
+        onCancel={handlePositionCancel}
+        okText="Update"
+        cancelText="Cancel"
+      >
+        <Input placeholder='Enter x' value={positionX} onChange={handlePositionXChange} autoFocus />
+        <Input placeholder='Enter y' value={positionY} onChange={handlePositionYChange} autoFocus />
       </Modal>
     </ContainerSlide>
   );
