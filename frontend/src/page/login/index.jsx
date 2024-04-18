@@ -83,7 +83,7 @@ function Login () {
             }
           ]}
         >
-          <Input placeholder = 'example@email.com' />
+          <Input id = 'email' placeholder = 'example@email.com' />
         </Form.Item>
 
         <Form.Item
@@ -96,7 +96,7 @@ function Login () {
             },
           ]}
         >
-          <Input.Password />
+          <Input.Password id = 'password'/>
         </Form.Item>
 
         <Form.Item

@@ -3,7 +3,7 @@ import { Button, Card, message, Dropdown, Space, Modal, Input, Checkbox, Select 
 import { PlusOutlined, DeleteOutlined, LeftOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import styled from 'styled-components';
 
-import { getSlideDeatil, addNewPage, deletePage, addNewTextBox, deleteBox, addNewImgBox, addNewVideoBox, moveBox, editDetail, editTextBox, editImgBox, editVideoBox } from '../../../utils/slide';
+import { getSlideDeatil, addNewPage, deletePage, addNewTextBox, deleteBox, addNewImgBox, addNewVideoBox, moveBox, editDetail, editTextBox, editImgBox, editVideoBox, setBackground } from '../../../utils/slide';
 
 const ContainerSlide = styled.div`
   display: flex;
@@ -64,7 +64,7 @@ const SlideContent = styled.div`
   width: 100%;
   height: 100%;
   position: relative;
-  background-color: white;
+  background-color: ${props => props.$backgroundcolor};
   overflow: hidden;
 `;
 const DropdownContainer = styled.div`
@@ -135,6 +135,8 @@ function EditContent ({ id }) {
   const [isEditTextModalVisible, setIsEditTextModalVisible] = useState(false);
   const [isEditImageModalVisible, setIsEditImageModalVisible] = useState(false);
   const [isEditVideoModalVisible, setIsEditVideoModalVisible] = useState(false);
+
+  const [isBackgroundModalVisible, setIsBackgroundModalVisible] = useState(false);
   const [text, setText] = useState('');
   const [width, setWidth] = useState('');
   const [height, setHeight] = useState('');
@@ -146,6 +148,7 @@ function EditContent ({ id }) {
   const [positionX, setPositionX] = useState('');
   const [positionY, setPositionY] = useState('');
   const [fontFamily, setFontFamily] = useState('');
+  const [backgroundColor, setBackgroundColor] = useState('');
   const [currentItemId, setCurrentItemId] = useState(0);
 
   const isMounted = useRef(true);
@@ -175,6 +178,14 @@ function EditContent ({ id }) {
           Add Video
         </a>
       )
+    },
+    {
+      key: '4',
+      label: (
+        <a target="_blank" onClick={() => setIsBackgroundModalVisible(true)}>
+          Change Background
+        </a>
+      )
     }
   ]
   useEffect(() => {
@@ -185,6 +196,8 @@ function EditContent ({ id }) {
       }
     };
     fetchData();
+    console.log(isMounted.current);
+    console.log(slides);
 
     const handleKeyDown = (event) => {
       if (isTextModalVisible || isImageModalVisible || isVideoModalVisible || isPositionModalVisible || isEditTextModalVisible || isEditImageModalVisible || isEditVideoModalVisible) {
@@ -213,13 +226,13 @@ function EditContent ({ id }) {
   const addNewSlidePage = () => {
     const newSlide = {
       id: slides.length,
+      backgroundColor: '#FFFFFF',
       content: [],
     };
     const updatedSlides = [...slides, newSlide];
     setSlides(updatedSlides);
     if (addNewPage(id, newSlide)) {
       message.success('Add new slide page successfully!');
-      console.log(updatedSlides);
     } else {
       message.error('Add new slide page failed!');
     }
@@ -254,26 +267,22 @@ function EditContent ({ id }) {
   const handleTextColorChange = e => setColor(e.target.value);
   const handleTextFontFamilyChange = value => setFontFamily(value);
   const handleTextCancel = () => {
-    setTimeout(() => {
-      setText('');
-      setWidth('');
-      setHeight('');
-      setFontSize('');
-      setColor('');
-      setIsTextModalVisible(false);
-    }, 100);
+    setText('');
+    setWidth('');
+    setHeight('');
+    setFontSize('');
+    setColor('');
+    setIsTextModalVisible(false);
   };
 
   const handleEditTextCancel = () => {
-    setTimeout(() => {
-      setText('');
-      setWidth('');
-      setHeight('');
-      setFontSize('');
-      setColor('');
-      setFontFamily('');
-      setIsEditTextModalVisible(false);
-    }, 100);
+    setText('');
+    setWidth('');
+    setHeight('');
+    setFontSize('');
+    setColor('');
+    setFontFamily('');
+    setIsEditTextModalVisible(false);
   };
 
   const handleEditTextOk = async () => {
@@ -376,23 +385,19 @@ function EditContent ({ id }) {
   const handleImgHeightChange = e => setHeight(e.target.value);
   const handleImgDescriptionChange = e => setDescription(e.target.value);
   const handleImgCancel = () => {
-    setTimeout(() => {
-      setIsImageModalVisible(false);
-      setURL('');
-      setDescription('');
-      setWidth('');
-      setHeight('');
-    }, 100);
+    setIsImageModalVisible(false);
+    setURL('');
+    setDescription('');
+    setWidth('');
+    setHeight('');
   };
 
   const handleEditImgCancel = () => {
-    setTimeout(() => {
-      setIsEditImageModalVisible(false);
-      setURL('');
-      setDescription('');
-      setWidth('');
-      setHeight('');
-    }, 100);
+    setIsEditImageModalVisible(false);
+    setURL('');
+    setDescription('');
+    setWidth('');
+    setHeight('');
   };
 
   const handleEditImgOk = async () => {
@@ -555,12 +560,10 @@ function EditContent ({ id }) {
   const handlePositionXChange = e => setPositionX(e.target.value);
   const handlePositionYChange = e => setPositionY(e.target.value);
   const handlePositionCancel = () => {
-    setTimeout(() => {
-      setPositionX('');
-      setPositionY('');
-      setCurrentItemId(0);
-      setIsPositionModalVisible(false);
-    }, 100);
+    setPositionX('');
+    setPositionY('');
+    setCurrentItemId(0);
+    setIsPositionModalVisible(false);
   }
   const handlePositionOk = async () => {
     if (!positionX) {
@@ -589,9 +592,29 @@ function EditContent ({ id }) {
       message.error('Move box failed!');
     }
   }
+  // for background
+  const handleBackgroundColorChange = e => setBackgroundColor(e.target.value);
+  const handleBackgroundCancel = () => {
+    setBackgroundColor('');
+    setIsBackgroundModalVisible(false);
+  }
+  const handleBackgroundOk = async () => {
+    if (!backgroundColor) {
+      message.warning('Background color cannot be empty!');
+      return;
+    }
+    const result = await setBackground(id, currentSlide, backgroundColor);
+    if (result) {
+      handleBackgroundCancel();
+      const store = await getSlideDeatil(id);
+      setSlides(store.content);
+      message.success('Set background successfully!');
+    } else {
+      message.error('Set background failed!');
+    }
+  }
 
   const generateActiveItems = (content) => {
-    console.log(content);
     return content.map(item => {
       if (item.type === 'text') {
         return (
@@ -667,7 +690,7 @@ function EditContent ({ id }) {
         setFontFamily(frontFamily);
         setCurrentItemId(ItemId);
         setIsPositionModalVisible(true);
-        setIsEditTextModalVisible(true);
+        setIsEditVideoModalVisible(true);
       } else {
         message.error('Edit text box failed!');
       }
@@ -688,7 +711,7 @@ function EditContent ({ id }) {
         setPositionY(y);
         setCurrentItemId(ItemId);
         setIsPositionModalVisible(true);
-        setIsEditImageModalVisible(true);
+        setIsEditVideoModalVisible(true);
       } else {
         message.error('Edit image box failed!');
       }
@@ -747,7 +770,9 @@ function EditContent ({ id }) {
         </Button>
       </ScreenLeft>
       <ScreenRight>
-        <SlideContent>
+        <SlideContent
+          $backgroundcolor={slides[currentSlide]?.backgroundColor}
+        >
           {slides.length > 0 && (
             <>
               <TitleContainer>{`${slides[currentSlide].id + 1}`}</TitleContainer>
@@ -910,6 +935,17 @@ function EditContent ({ id }) {
         <Input placeholder='Enter x' value={positionX} onChange={handlePositionXChange} autoFocus />
         <div>Enter new position Y:</div>
         <Input placeholder='Enter y' value={positionY} onChange={handlePositionYChange} autoFocus />
+      </Modal>
+      <Modal
+        title="Change Background"
+        open={isBackgroundModalVisible}
+        onOk={handleBackgroundOk}
+        onCancel={handleBackgroundCancel}
+        okText="Update"
+        cancelText="Cancel"
+      >
+        <div>Enter new background color:</div>
+        <Input placeholder='Enter color' value={backgroundColor} onChange={handleBackgroundColorChange} autoFocus />
       </Modal>
     </ContainerSlide>
   );

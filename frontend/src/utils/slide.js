@@ -145,3 +145,9 @@ export async function editVideoBox (id, currentSlide, url, width, height, autoPl
   result.autoPlay = autoPlay;
   return await putStore(store);
 }
+
+export async function setBackground (id, currentSlide, backgroundColor) {
+  const store = await getStore();
+  store[id].content[currentSlide].backgroundColor = backgroundColor;
+  return await putStore(store);
+}

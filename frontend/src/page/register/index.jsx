@@ -84,7 +84,7 @@ function Register () {
             },
           ]}
         >
-          <Input placeholder = 'Jack' />
+          <Input id = 'name' placeholder = 'Jack' />
         </Form.Item>
 
         <Form.Item
@@ -101,7 +101,7 @@ function Register () {
             }
           ]}
         >
-          <Input placeholder = 'example@email.com' />
+          <Input id = 'email' placeholder = 'example@email.com' />
         </Form.Item>
 
         <Form.Item
@@ -124,7 +124,7 @@ function Register () {
             }
           ]}
         >
-          <Input.Password />
+          <Input.Password id = 'password' />
         </Form.Item>
 
         <Form.Item
@@ -147,7 +147,7 @@ function Register () {
             }
           ]}
         >
-          <Input.Password />
+          <Input.Password id = 'confirm-password' />
         </Form.Item>
 
         <Form.Item

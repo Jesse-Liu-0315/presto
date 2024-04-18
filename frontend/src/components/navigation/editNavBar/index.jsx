@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Layout, Button, Modal, message } from 'antd';
 import { ArrowLeftOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -10,6 +10,14 @@ const { Header } = Layout;
 function EditNavBar ({ id }) {
   const navigate = useNavigate();
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const isMounted = useRef(true); // 用来跟踪组件的挂载状态的引用
+
+  useEffect(() => {
+    // 组件卸载时的清理函数，设置isMounted为false
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   // 处理返回操作
   const handleBack = () => {
@@ -18,7 +26,9 @@ function EditNavBar ({ id }) {
 
   const showDeleteConfirm = () => {
     setTimeout(() => {
-      setIsModalVisible(true);
+      if (isMounted.current) {
+        setIsModalVisible(true);
+      }
     }, 100);
   };
 
@@ -32,14 +42,18 @@ function EditNavBar ({ id }) {
       message.error('Presentation deletion failed.');
     }
     setTimeout(() => {
-      setIsModalVisible(false);
-    }, 100); // 关闭 Modal
+      if (isMounted.current) {
+        setIsModalVisible(false);
+      }
+    }, 100);
   };
 
   // 处理删除确认 Modal 的取消操作
   const handleCancel = () => {
     setTimeout(() => {
-      setIsModalVisible(false);
+      if (isMounted.current) {
+        setIsModalVisible(false);
+      }
     }, 100);
   };
 

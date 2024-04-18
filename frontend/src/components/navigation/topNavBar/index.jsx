@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Layout, Button, message, Modal, Input } from 'antd';
 import { LogoutOutlined, PlusOutlined } from '@ant-design/icons';
 import { post } from '../../../utils/request';
@@ -12,6 +12,13 @@ function TopNavBar () {
   const navigate = useNavigate();
   const [isModalVisible, setIsModalVisible] = React.useState(false);
   const [slideTitle, setSlideTitle] = React.useState('');
+  const isMounted = useRef(true); // 用来跟踪组件的挂载状态的引用
+
+  useEffect(() => {
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   const handleLogout = () => {
     post('/admin/auth/logout', {}).then(() => {
@@ -39,6 +46,7 @@ function TopNavBar () {
       description: '',
       content: [{
         id: 0,
+        backgroundColor: '#FFFFFF',
         content: [],
       }],
     }
@@ -46,8 +54,10 @@ function TopNavBar () {
     if (result) {
       // end
       setTimeout(() => {
-        setIsModalVisible(false);
-      }, 10);
+        if (isMounted.current) {
+          setIsModalVisible(false);
+        }
+      }, 100);
       message.success('Slide created successfully!');
       setSlideTitle(''); // Clear the title input box
       navigate(`/presentation/${id}`);
@@ -58,8 +68,10 @@ function TopNavBar () {
 
   const handleCancel = () => {
     setTimeout(() => {
-      setIsModalVisible(false);
-    }, 10);
+      if (isMounted.current) {
+        setIsModalVisible(false);
+      }
+    }, 100);
   };
 
   const handleTitleChange = (e) => {
@@ -72,8 +84,10 @@ function TopNavBar () {
         <div style={{ color: 'white', fontSize: '20px', fontWeight: 'bold' }}>Presto</div>
         <Button type="link" icon={<PlusOutlined />} onClick={() => {
           setTimeout(() => {
-            setIsModalVisible(true);
-          }, 10);
+            if (isMounted.current) {
+              setIsModalVisible(true);
+            }
+          }, 100);
         }}>
           New Slide
         </Button>
@@ -82,7 +96,7 @@ function TopNavBar () {
         </Button>
       </Header>
       <Modal title="New Slide" open={isModalVisible} onOk={handleOk} onCancel={handleCancel}>
-        <Input placeholder="Enter slide title" value={slideTitle} onChange={handleTitleChange} autoFocus />
+        <Input id = "title" placeholder="Enter slide title" value={slideTitle} onChange={handleTitleChange} autoFocus />
       </Modal>
     </Layout>
   );
