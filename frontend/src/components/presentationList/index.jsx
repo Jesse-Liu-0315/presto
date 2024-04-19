@@ -31,6 +31,7 @@ export default function PresentationList () {
   const navigate = useNavigate();
   const [slides, setSlides] = React.useState([]);
 
+  // update file once the page is loaded
   useEffect(() => {
     async function fetchData () {
       const store = await getStore();

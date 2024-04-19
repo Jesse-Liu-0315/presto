@@ -12,7 +12,8 @@ function TopNavBar () {
   const navigate = useNavigate();
   const [isModalVisible, setIsModalVisible] = React.useState(false);
   const [slideTitle, setSlideTitle] = React.useState('');
-  const isMounted = useRef(true); // 用来跟踪组件的挂载状态的引用
+  // https://stackoverflow.com/questions/58979309/checking-if-a-component-is-unmounted-using-react-hooks
+  const isMounted = useRef(true);
 
   useEffect(() => {
     return () => {
@@ -52,7 +53,7 @@ function TopNavBar () {
     }
     const result = await putStore(data);
     if (result) {
-      // end
+      // end of creating new slide directly navigate to the new slide
       setTimeout(() => {
         if (isMounted.current) {
           setIsModalVisible(false);
@@ -89,13 +90,13 @@ function TopNavBar () {
             }
           }, 100);
         }}>
-          New Slide
+          New presentation
         </Button>
         <Button type="primary" icon={<LogoutOutlined />} onClick={handleLogout}>
           Logout
         </Button>
       </Header>
-      <Modal title="New Slide" open={isModalVisible} onOk={handleOk} onCancel={handleCancel}>
+      <Modal title="New presentation" open={isModalVisible} onOk={handleOk} onCancel={handleCancel}>
         <Input id = "title" placeholder="Enter slide title" value={slideTitle} onChange={handleTitleChange} autoFocus />
       </Modal>
     </Layout>

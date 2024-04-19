@@ -19,3 +19,10 @@ select chrome
 click start component testing in chrome
 
 select login-register-logout
+
+- register
+- login
+- logout
+- new presentation
+- dashboard
+- display slides

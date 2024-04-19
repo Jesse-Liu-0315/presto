@@ -62,7 +62,7 @@ describe('Admin happy path', () => {
   it('should create a new presentation', () => {
     cy.visit('http://localhost:3000/dashboard')
     cy.url().should('include', 'dashboard')
-    cy.get('button').contains('New Slide').click()
+    cy.get('button').contains('New presentation').click()
     cy.get('input#title').type('test')
     cy.get('button').contains('OK').click()
     cy.url().should('include', 'presentation')

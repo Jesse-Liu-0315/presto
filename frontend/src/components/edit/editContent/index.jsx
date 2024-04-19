@@ -35,7 +35,7 @@ const ScreenRight = styled.div`
 const StyledCardList = styled(Card)`
   margin-bottom: 10px;
   cursor: pointer;
-  border: ${({ active }) => active === 'true' ? '2px solid #1677FF' : '1px solid #f0f0f0'};
+  border: ${({ active }) => active === 'true' ? '2px solid #1677FF' : '1px solid #f0f0f0'}; // selected status
 `;
 
 const LeftRightButton = styled.div`
@@ -72,10 +72,6 @@ const DropdownContainer = styled.div`
   right: 10px;
   top: 10px;
   z-index: 100;
-  
-  &:hover {
-    cursor: pointer;
-  }
 `;
 const StyledSelect = styled(Select)`
   width: 100%;
@@ -148,9 +144,10 @@ function EditContent ({ id }) {
   const [backgroundColor, setBackgroundColor] = useState('');
   const [currentItemId, setCurrentItemId] = useState(0);
   const [setAllBackgroundColor, setSetAllBackgroundColor] = useState(false);
-
+  // https://stackoverflow.com/questions/58979309/checking-if-a-component-is-unmounted-using-react-hooks
   const isMounted = useRef(true);
 
+  // fetch data every time that [id, slides, currentSlide] changes
   useEffect(() => {
     const fetchData = async () => {
       const store = await getSlideDeatil(id);
@@ -184,6 +181,7 @@ function EditContent ({ id }) {
     }
   }, [id, slides, currentSlide]);
 
+  // add new slide page
   const addNewSlidePage = () => {
     const newSlide = {
       id: slides.length,
@@ -199,6 +197,7 @@ function EditContent ({ id }) {
     }
   }
 
+  // delete slide page
   const deleteSlidePage = async (slideId, event) => {
     event.stopPropagation();
     if (slides.length > 1) {
@@ -250,6 +249,7 @@ function EditContent ({ id }) {
     }, 100);
   };
 
+  // edit text modal operation
   const handleEditTextOk = async () => {
     if (!text) {
       message.warning('Text cannot be empty!');
@@ -299,6 +299,7 @@ function EditContent ({ id }) {
     }
   }
 
+  // add text modal operation
   const handleTextOk = async () => {
     if (!text) {
       message.warning('Text cannot be empty!');
@@ -369,6 +370,7 @@ function EditContent ({ id }) {
     setHeight('');
   };
 
+  // edit img modual operation
   const handleEditImgOk = async () => {
     if (!url) {
       message.warning('URL cannot be empty!');
@@ -387,11 +389,11 @@ function EditContent ({ id }) {
       return;
     }
     if (width < 0 || height < 0) {
-      message.warning('Width, height and font size cannot be negative!');
+      message.warning('Width and height cannot be negative!');
       return;
     }
     if (typeof Number(width) !== 'number' || typeof Number(height) !== 'number') {
-      message.warning('Width, height and font size must be numbers!');
+      message.warning('Width and height must be numbers!');
       return;
     }
     const result = await editImgBox(id, currentSlide, url, width, height, description, currentItemId);
@@ -405,6 +407,7 @@ function EditContent ({ id }) {
     }
   }
 
+  // add img modal operation
   const handleImgOk = async () => {
     if (!url) {
       message.warning('URL cannot be empty!');
@@ -423,11 +426,11 @@ function EditContent ({ id }) {
       return;
     }
     if (width < 0 || height < 0) {
-      message.warning('Width, height and font size cannot be negative!');
+      message.warning('Width and height cannot be negative!');
       return;
     }
     if (typeof Number(width) !== 'number' || typeof Number(height) !== 'number') {
-      message.warning('Width, height and font size must be numbers!');
+      message.warning('Width and height must be numbers!');
       return;
     }
     const result = await addNewImgBox(id, currentSlide, url, width, height, description);
@@ -466,6 +469,7 @@ function EditContent ({ id }) {
     }, 100);
   }
 
+  // edit video modual operation
   const handleEditVideoOk = async () => {
     if (!url) {
       message.warning('URL cannot be empty!');
@@ -480,11 +484,11 @@ function EditContent ({ id }) {
       return;
     }
     if (width < 0 || height < 0) {
-      message.warning('Width, height and font size cannot be negative!');
+      message.warning('Width and height cannot be negative!');
       return;
     }
     if (typeof Number(width) !== 'number' || typeof Number(height) !== 'number') {
-      message.warning('Width, height and font size must be numbers!');
+      message.warning('Width and height must be numbers!');
       return;
     }
     const result = await editVideoBox(id, currentSlide, url, width, height, autoPlay, currentItemId);
@@ -498,6 +502,7 @@ function EditContent ({ id }) {
     }
   }
 
+  // add video modal operation
   const handleVideoOk = async () => {
     if (!url) {
       message.warning('URL cannot be empty!');
@@ -512,11 +517,11 @@ function EditContent ({ id }) {
       return;
     }
     if (width < 0 || height < 0) {
-      message.warning('Width, height and font size cannot be negative!');
+      message.warning('Width and height cannot be negative!');
       return;
     }
     if (typeof Number(width) !== 'number' || typeof Number(height) !== 'number') {
-      message.warning('Width, height and font size must be numbers!');
+      message.warning('Width and height must be numbers!');
       return;
     }
     const result = await addNewVideoBox(id, currentSlide, url, width, height, autoPlay);
@@ -529,6 +534,7 @@ function EditContent ({ id }) {
       message.error('Add video box failed!');
     }
   }
+
   // for position
   const handlePositionXChange = e => setPositionX(e.target.value);
   const handlePositionYChange = e => setPositionY(e.target.value);
@@ -540,6 +546,7 @@ function EditContent ({ id }) {
       setIsPositionModalVisible(false);
     }, 100);
   }
+  // edit position modal operation
   const handlePositionOk = async () => {
     if (!positionX) {
       message.warning('X cannot be empty!');
@@ -547,10 +554,6 @@ function EditContent ({ id }) {
     }
     if (!positionY) {
       message.warning('Y cannot be empty!');
-      return;
-    }
-    if (positionX < 0 || positionY < 0) {
-      message.warning('X and Y cannot be negative!');
       return;
     }
     if (typeof Number(positionX) !== 'number' || typeof Number(positionY) !== 'number') {
@@ -567,6 +570,7 @@ function EditContent ({ id }) {
       message.error('Move box failed!');
     }
   }
+
   // for background
   const handleBackgroundColorChange = e => setBackgroundColor(e.target.value);
   const handleSetAllBackgroundColor = () => setSetAllBackgroundColor(!setAllBackgroundColor);
@@ -577,6 +581,7 @@ function EditContent ({ id }) {
       setIsBackgroundModalVisible(false);
     }, 100);
   }
+  // edit background modal operation
   const handleBackgroundOk = async () => {
     if (!backgroundColor) {
       message.warning('Background color cannot be empty!');
@@ -598,6 +603,7 @@ function EditContent ({ id }) {
     }
   }
 
+  // for all item in current slide
   const generateActiveItems = (content) => {
     return content.map(item => {
       if (item.type === 'text') {
@@ -652,6 +658,7 @@ function EditContent ({ id }) {
     });
   }
 
+  // edit item
   const handleDoubleClick = async (ItemId, ItemType) => {
     if (ItemType === 'text') {
       const result = await editDetail(id, currentSlide, ItemId);
@@ -728,6 +735,7 @@ function EditContent ({ id }) {
       }
     }
   }
+  // delete item
   const handleRightClick = async (e, itemId) => {
     e.preventDefault();
     const result = await deleteBox(id, currentSlide, itemId);
@@ -756,7 +764,7 @@ function EditContent ({ id }) {
             ></StyledCardList>
         ))}
         <Button type="primary" icon={<PlusOutlined />} onClick={addNewSlidePage}>
-          New Slide
+          Create New Slide
         </Button>
       </ScreenLeft>
       <ScreenRight>

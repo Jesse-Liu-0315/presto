@@ -16,8 +16,9 @@ const StyledDiv = styled.div`
 `;
 
 function Edit () {
-  const { id } = useParams(); // 使用 useParams 钩子获取路由参数
+  const { id } = useParams(); // Using the useParams hook to get route parameters
 
+  // prevent invalid url
   useEffect(async () => {
     const fetchData = async () => {
       const store = await getStore();

@@ -10,20 +10,22 @@ const { Header } = Layout;
 function EditNavBar ({ id }) {
   const navigate = useNavigate();
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const isMounted = useRef(true); // 用来跟踪组件的挂载状态的引用
+  // https://stackoverflow.com/questions/58979309/checking-if-a-component-is-unmounted-using-react-hooks
+  const isMounted = useRef(true); // A reference used to track the mounting status of a component
 
   useEffect(() => {
-    // 组件卸载时的清理函数，设置isMounted为false
+    // Execute the cleanup function when the component is unmounted, and set isMounted to false.
     return () => {
       isMounted.current = false;
     };
   }, []);
 
-  // 处理返回操作
+  // Handle return operation
   const handleBack = () => {
     navigate('/dashboard');
   };
 
+  // Show the deletion confirmation modal
   const showDeleteConfirm = () => {
     setTimeout(() => {
       if (isMounted.current) {
@@ -32,7 +34,7 @@ function EditNavBar ({ id }) {
     }, 100);
   };
 
-  // 处理删除确认 Modal 的确认操作
+  // Confirm the operation of handling deletion confirmation modal.
   const handleDelete = async () => {
     const result = await deleteSlide(id);
     if (result) {
@@ -48,7 +50,7 @@ function EditNavBar ({ id }) {
     }, 100);
   };
 
-  // 处理删除确认 Modal 的取消操作
+  // Cancel the deletion confirmation modal operation.
   const handleCancel = () => {
     setTimeout(() => {
       if (isMounted.current) {
@@ -74,6 +76,8 @@ function EditNavBar ({ id }) {
         onOk={handleDelete}
         onCancel={handleCancel}
         okType="danger"
+        okText="Yes"
+        cancelText="No"
       >
         <p>Once deleted, the presentation cannot be recovered.</p>
       </Modal>

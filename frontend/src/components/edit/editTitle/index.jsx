@@ -5,9 +5,9 @@ import { changeSlideTitle, getSlideDeatil } from '../../../utils/slide';
 
 const TitleContainer = styled.h1`
   display: flex;
-  align-items: center; // 垂直居中
-  justify-content: space-between; // 水平分布
-  margin: 20px 50px; // 增加上下边距以确保有足够的空间
+  align-items: center; // Vertical center
+  justify-content: space-between; // Horizontal distribution
+  margin: 20px 50px; // Increase top and bottom margins to ensure there is enough space.
 `;
 
 const UpdatateButton = styled(Button)`
@@ -15,11 +15,12 @@ const UpdatateButton = styled(Button)`
 `;
 
 function EditTitle ({ id }) {
-  const [title, setTitle] = useState(''); // 初始化为空字符串
+  const [title, setTitle] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [descriptions, setDescriptions] = useState('');
 
+  // Dependency id, update data when id changes.
   useEffect(() => {
     async function fetchData () {
       const store = await getSlideDeatil(id);
@@ -30,21 +31,22 @@ function EditTitle ({ id }) {
       setDescriptions(initialDescriptions);
     }
     fetchData();
-  }, [id]); // 依赖项id，当id变化时重新加载数据
+  }, [id]);
 
   const showModal = () => {
-    setNewTitle(title); // 重置输入字段为当前标题
+    setNewTitle(title); // Reset input field to current title
     setTimeout(() => {
       setIsModalVisible(true);
     }, 100);
   };
 
+  // Update title
   const handleOk = async () => {
     if (!newTitle) {
       message.warning('Title cannot be empty!');
       return;
     }
-    setTitle(newTitle); // 设置新标题
+    setTitle(newTitle);
     if (changeSlideTitle(id, newTitle, descriptions)) {
       setTimeout(() => {
         setIsModalVisible(false);
