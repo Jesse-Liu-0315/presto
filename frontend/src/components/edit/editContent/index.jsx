@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Button, Card, message, Dropdown, Space, Modal, Input, Checkbox, Select } from 'antd';
-import { PlusOutlined, DeleteOutlined, LeftOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
+import { Button, Card, message, Modal, Input, Checkbox, Select } from 'antd';
+import { PlusOutlined, DeleteOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import styled from 'styled-components';
 
-import { getSlideDeatil, addNewPage, deletePage, addNewTextBox, deleteBox, addNewImgBox, addNewVideoBox, moveBox, editDetail, editTextBox, editImgBox, editVideoBox, setBackground } from '../../../utils/slide';
+import { getSlideDeatil, addNewPage, deletePage, addNewTextBox, deleteBox, addNewImgBox, addNewVideoBox, moveBox, editDetail, editTextBox, editImgBox, editVideoBox, setBackground, setAllBackground } from '../../../utils/slide';
 
 const ContainerSlide = styled.div`
   display: flex;
@@ -77,9 +77,6 @@ const DropdownContainer = styled.div`
     cursor: pointer;
   }
 `;
-const StyledSpace = styled(Space)`
-  color: #1677FF;
-`;
 const StyledSelect = styled(Select)`
   width: 100%;
 `;
@@ -95,8 +92,8 @@ const TextContainer = styled.div`
   border: 1px solid rgba(220, 220, 220, 0.8);
   display: flex;
   flex-direction: column;
-  align-items: flex-start; // 左对齐
-  justify-content: flex-start; // 从顶部开始
+  align-items: flex-start; // Left align
+  justify-content: flex-start; // Start from the top
   font-family: ${props => props.fontFamily};
 `;
 const ImageContainer = styled.div`
@@ -108,8 +105,8 @@ const ImageContainer = styled.div`
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: flex-start; // 左对齐
-  justify-content: flex-start; // 从顶部开始
+  align-items: flex-start; // Left align
+  justify-content: flex-start; // Start from the top
 `;
 const VideoContainer = styled.div`
   width: ${props => props.width}%;
@@ -120,8 +117,8 @@ const VideoContainer = styled.div`
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: flex-start; // 左对齐
-  justify-content: flex-start; // 从顶部开始
+  align-items: flex-start; // Left align
+  justify-content: flex-start; // Start from the top
 `;
 
 function EditContent ({ id }) {
@@ -150,44 +147,10 @@ function EditContent ({ id }) {
   const [fontFamily, setFontFamily] = useState('');
   const [backgroundColor, setBackgroundColor] = useState('');
   const [currentItemId, setCurrentItemId] = useState(0);
+  const [setAllBackgroundColor, setSetAllBackgroundColor] = useState(false);
 
   const isMounted = useRef(true);
 
-  // for dropdown
-  const items = [
-    {
-      key: '1',
-      label: (
-        <a target="_blank" onClick={() => setIsTextModalVisible(true)}>
-          Add Text Box
-        </a>
-      )
-    },
-    {
-      key: '2',
-      label: (
-        <a target="_blank" onClick={() => setIsImageModalVisible(true)}>
-          Add Image
-        </a>
-      )
-    },
-    {
-      key: '3',
-      label: (
-        <a target="_blank" onClick={() => setIsVideoModalVisible(true)}>
-          Add Video
-        </a>
-      )
-    },
-    {
-      key: '4',
-      label: (
-        <a target="_blank" onClick={() => setIsBackgroundModalVisible(true)}>
-          Change Background
-        </a>
-      )
-    }
-  ]
   useEffect(() => {
     const fetchData = async () => {
       const store = await getSlideDeatil(id);
@@ -196,8 +159,6 @@ function EditContent ({ id }) {
       }
     };
     fetchData();
-    console.log(isMounted.current);
-    console.log(slides);
 
     const handleKeyDown = (event) => {
       if (isTextModalVisible || isImageModalVisible || isVideoModalVisible || isPositionModalVisible || isEditTextModalVisible || isEditImageModalVisible || isEditVideoModalVisible) {
@@ -272,7 +233,9 @@ function EditContent ({ id }) {
     setHeight('');
     setFontSize('');
     setColor('');
-    setIsTextModalVisible(false);
+    setTimeout(() => {
+      setIsTextModalVisible(false);
+    }, 100);
   };
 
   const handleEditTextCancel = () => {
@@ -282,7 +245,9 @@ function EditContent ({ id }) {
     setFontSize('');
     setColor('');
     setFontFamily('');
-    setIsEditTextModalVisible(false);
+    setTimeout(() => {
+      setIsEditTextModalVisible(false);
+    }, 100);
   };
 
   const handleEditTextOk = async () => {
@@ -385,7 +350,9 @@ function EditContent ({ id }) {
   const handleImgHeightChange = e => setHeight(e.target.value);
   const handleImgDescriptionChange = e => setDescription(e.target.value);
   const handleImgCancel = () => {
-    setIsImageModalVisible(false);
+    setTimeout(() => {
+      setIsImageModalVisible(false);
+    }, 100);
     setURL('');
     setDescription('');
     setWidth('');
@@ -393,7 +360,9 @@ function EditContent ({ id }) {
   };
 
   const handleEditImgCancel = () => {
-    setIsEditImageModalVisible(false);
+    setTimeout(() => {
+      setIsEditImageModalVisible(false);
+    }, 100);
     setURL('');
     setDescription('');
     setWidth('');
@@ -482,7 +451,9 @@ function EditContent ({ id }) {
     setURL('');
     setWidth('');
     setHeight('');
-    setIsVideoModalVisible(false);
+    setTimeout(() => {
+      setIsVideoModalVisible(false);
+    }, 100);
   }
 
   const handleEditVideoCancel = () => {
@@ -490,7 +461,9 @@ function EditContent ({ id }) {
     setURL('');
     setWidth('');
     setHeight('');
-    setIsEditVideoModalVisible(false);
+    setTimeout(() => {
+      setIsEditVideoModalVisible(false);
+    }, 100);
   }
 
   const handleEditVideoOk = async () => {
@@ -563,7 +536,9 @@ function EditContent ({ id }) {
     setPositionX('');
     setPositionY('');
     setCurrentItemId(0);
-    setIsPositionModalVisible(false);
+    setTimeout(() => {
+      setIsPositionModalVisible(false);
+    }, 100);
   }
   const handlePositionOk = async () => {
     if (!positionX) {
@@ -594,16 +569,25 @@ function EditContent ({ id }) {
   }
   // for background
   const handleBackgroundColorChange = e => setBackgroundColor(e.target.value);
+  const handleSetAllBackgroundColor = () => setSetAllBackgroundColor(!setAllBackgroundColor);
   const handleBackgroundCancel = () => {
     setBackgroundColor('');
-    setIsBackgroundModalVisible(false);
+    setSetAllBackgroundColor('');
+    setTimeout(() => {
+      setIsBackgroundModalVisible(false);
+    }, 100);
   }
   const handleBackgroundOk = async () => {
     if (!backgroundColor) {
       message.warning('Background color cannot be empty!');
       return;
     }
-    const result = await setBackground(id, currentSlide, backgroundColor);
+    let result;
+    if (setAllBackgroundColor) {
+      result = await setAllBackground(id, backgroundColor);
+    } else {
+      result = await setBackground(id, currentSlide, backgroundColor);
+    }
     if (result) {
       handleBackgroundCancel();
       const store = await getSlideDeatil(id);
@@ -689,8 +673,10 @@ function EditContent ({ id }) {
         setPositionY(y);
         setFontFamily(frontFamily);
         setCurrentItemId(ItemId);
-        setIsPositionModalVisible(true);
-        setIsEditVideoModalVisible(true);
+        setTimeout(() => {
+          setIsPositionModalVisible(true);
+          setIsEditTextModalVisible(true);
+        }, 100);
       } else {
         message.error('Edit text box failed!');
       }
@@ -710,8 +696,10 @@ function EditContent ({ id }) {
         setPositionX(x);
         setPositionY(y);
         setCurrentItemId(ItemId);
-        setIsPositionModalVisible(true);
-        setIsEditVideoModalVisible(true);
+        setTimeout(() => {
+          setIsPositionModalVisible(true);
+          setIsEditImageModalVisible(true);
+        }, 100);
       } else {
         message.error('Edit image box failed!');
       }
@@ -731,8 +719,10 @@ function EditContent ({ id }) {
         setPositionX(x);
         setPositionY(y);
         setCurrentItemId(ItemId);
-        setIsPositionModalVisible(true);
-        setIsEditVideoModalVisible(true);
+        setTimeout(() => {
+          setIsPositionModalVisible(true);
+          setIsEditVideoModalVisible(true);
+        }, 100);
       } else {
         message.error('Edit video box failed!');
       }
@@ -777,18 +767,18 @@ function EditContent ({ id }) {
             <>
               <TitleContainer>{`${slides[currentSlide].id + 1}`}</TitleContainer>
               <DropdownContainer>
-                <Dropdown
-                  menu={{
-                    items,
-                  }}
-                >
-                  <a onClick={(e) => e.preventDefault()}>
-                    <StyledSpace>
-                      Action
-                      <DownOutlined />
-                    </StyledSpace>
-                  </a>
-                </Dropdown>
+                <Button onClick={() => setTimeout(() => { setIsTextModalVisible(true) }, 100)}>
+                  Add Text Box
+                </Button>
+                <Button onClick={() => setTimeout(() => { setIsImageModalVisible(true) }, 100)}>
+                  Add Image
+                </Button>
+                <Button onClick={() => setTimeout(() => { setIsVideoModalVisible(true) }, 100)}>
+                  Add Video
+                </Button>
+                <Button onClick={() => setTimeout(() => { setIsBackgroundModalVisible(true) }, 100)}>
+                  Change Background
+                </Button>
               </DropdownContainer>
               {generateActiveItems(slides[currentSlide].content)}
             </>
@@ -946,6 +936,7 @@ function EditContent ({ id }) {
       >
         <div>Enter new background color:</div>
         <Input placeholder='Enter color' value={backgroundColor} onChange={handleBackgroundColorChange} autoFocus />
+        <Checkbox checked={setAllBackgroundColor} onChange={handleSetAllBackgroundColor}>Set all</Checkbox>
       </Modal>
     </ContainerSlide>
   );

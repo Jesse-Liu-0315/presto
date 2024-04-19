@@ -151,3 +151,11 @@ export async function setBackground (id, currentSlide, backgroundColor) {
   store[id].content[currentSlide].backgroundColor = backgroundColor;
   return await putStore(store);
 }
+
+export async function setAllBackground (id, backgroundColor) {
+  const store = await getStore();
+  store[id].content.forEach((element) => {
+    element.backgroundColor = backgroundColor;
+  });
+  return await putStore(store);
+}
