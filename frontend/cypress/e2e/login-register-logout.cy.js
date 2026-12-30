@@ -20,7 +20,7 @@ describe('Admin happy path', () => {
   })
   // visit the login page
   it('should visit the login page', () => {
-    cy.visit('http://localhost:3000/login')
+    cy.visit('http://localhost:3001/login')
     cy.url().should('include', 'login')
     cy.get('h1').contains('Login')
     cy.get('input').should('exist')
@@ -29,7 +29,7 @@ describe('Admin happy path', () => {
   })
   // register successfully
   it('should register successfully', () => {
-    cy.visit('http://localhost:3000/register')
+    cy.visit('http://localhost:3001/register')
     cy.url().should('include', 'register')
     cy.get('h1').contains('Register')
     cy.get('input').should('exist')
@@ -44,14 +44,14 @@ describe('Admin happy path', () => {
   })
   // visit the dashboard page and log out
   it('should visit the dashboard page', () => {
-    cy.visit('http://localhost:3000/dashboard')
+    cy.visit('http://localhost:3001/dashboard')
     cy.url().should('include', 'dashboard')
     cy.get('button').contains('Logout').click()
     cy.url().should('include', 'login')
   })
   // log back in
   it('should log back in', () => {
-    cy.visit('http://localhost:3000/login')
+    cy.visit('http://localhost:3001/login')
     cy.url().should('include', 'login')
     cy.get('input#email').type('admin@gmail.com')
     cy.get('input#password').type('123456')
@@ -60,7 +60,7 @@ describe('Admin happy path', () => {
   })
   // visit the dashboard page and create a new presentation
   it('should create a new presentation', () => {
-    cy.visit('http://localhost:3000/dashboard')
+    cy.visit('http://localhost:3001/dashboard')
     cy.url().should('include', 'dashboard')
     cy.get('button').contains('New presentation').click()
     cy.get('input#title').type('test')
