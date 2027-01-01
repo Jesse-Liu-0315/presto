@@ -24,6 +24,7 @@ app.use(bodyParser.json({ limit: '50mb', }));
 
 const catchErrors = fn => async (req, res) => {
   try {
+    // 等待该函数并保存数据库的当前状态。
     await fn(req, res);
     save();
   } catch (err) {
@@ -59,6 +60,7 @@ app.post('/admin/auth/register', catchErrors(async (req, res) => {
   return res.json({ token, });
 }));
 
+// 有验证token是否有效，若无效则返回403错误
 app.post('/admin/auth/logout', catchErrors(authed(async (req, res, email) => {
   await logout(email);
   return res.json({});
@@ -68,10 +70,12 @@ app.post('/admin/auth/logout', catchErrors(authed(async (req, res, email) => {
                        Store Functions
 ***************************************************************/
 
+// 有验证token是否有效，若无效则返回403错误
 app.get('/store', catchErrors(authed(async (req, res, email) => {
   return res.json({ store: await getStore(email), });
 })));
 
+// 有验证token是否有效，若无效则返回403错误
 app.put('/store', catchErrors(authed(async (req, res, email) => {
   await setStore(email, req.body.store);
   return res.json({});

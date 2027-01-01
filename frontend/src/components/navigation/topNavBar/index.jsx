@@ -13,6 +13,7 @@ function TopNavBar () {
   const [isModalVisible, setIsModalVisible] = React.useState(false);
   const [slideTitle, setSlideTitle] = React.useState('');
   // https://stackoverflow.com/questions/58979309/checking-if-a-component-is-unmounted-using-react-hooks
+  // useRef 用于跟踪组件是否已挂载。这很重要，因为我们要避免更新已卸载组件的状态，否则可能导致内存泄漏和意外行为。
   const isMounted = useRef(true);
 
   useEffect(() => {

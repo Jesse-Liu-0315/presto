@@ -31,7 +31,7 @@ export default function PresentationList () {
   const navigate = useNavigate();
   const [slides, setSlides] = React.useState([]);
 
-  // update file once the page is loaded
+  // 获取当前用户的 store 数据，并将其转换为 slides 数组，按最后修改时间降序排序
   useEffect(() => {
     async function fetchData () {
       const store = await getStore();
